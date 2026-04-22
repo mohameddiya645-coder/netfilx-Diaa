@@ -1,0 +1,273 @@
+:root {
+    --primary: #e50914;
+    --black: #000000;
+    --dark-bg: #0a0a0a;
+    --gray: #1a1a1a;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Cairo', sans-serif;
+}
+
+body {
+    background: var(--black);
+    color: white;
+    display: flex;
+    overflow-x: hidden;
+}
+
+/* --- Sidebar System --- */
+.sidebar {
+    width: 280px;
+    height: 100vh;
+    background: var(--black);
+    position: fixed;
+    right: -280px;
+    top: 0;
+    z-index: 2000;
+    transition: 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+    border-left: 1px solid var(--gray);
+    padding: 40px 20px;
+}
+
+.sidebar.active {
+    right: 0;
+    box-shadow: -10px 0 30px rgba(0, 0, 0, 0.5);
+}
+
+.menu-toggle {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    z-index: 2100;
+    background: var(--primary);
+    color: white;
+    border: none;
+    width: 50px;
+    height: 50px;
+    border-radius: 50%;
+    cursor: pointer;
+}
+
+.logo {
+    font-size: 2rem;
+    font-weight: 900;
+    margin-bottom: 40px;
+    text-align: center;
+}
+
+.logo span {
+    color: var(--primary);
+}
+
+.nav-links p {
+    color: #555;
+    font-size: 0.8rem;
+    margin: 30px 0 10px;
+    font-weight: bold;
+}
+
+.nav-links button {
+    width: 100%;
+    background: none;
+    border: none;
+    color: #888;
+    padding: 12px;
+    text-align: right;
+    display: flex;
+    align-items: center;
+    cursor: pointer;
+    transition: 0.3s;
+    border-radius: 8px;
+    margin-bottom: 5px;
+}
+
+.nav-links button i {
+    margin-left: 15px;
+}
+
+.nav-links button:hover,
+.nav-links button.active {
+    background: var(--gray);
+    color: white;
+}
+
+/* --- Netflix Rows --- */
+.main-content {
+    width: 100%;
+    transition: 0.5s;
+}
+
+.hero {
+    height: 70vh;
+    background-size: cover !important;
+    background-position: center 20% !important;
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    padding: 0 5%;
+}
+
+.hero::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, var(--black), transparent);
+}
+
+.rows {
+    padding: 0 5%;
+    margin-top: -50px;
+    position: relative;
+    z-index: 10;
+}
+
+.row-title {
+    font-size: 1.4rem;
+    margin: 30px 0 15px;
+    font-weight: 900;
+}
+
+.posters-container {
+    display: flex;
+    gap: 15px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding: 15px 0;
+}
+
+.posters-container::-webkit-scrollbar {
+    display: none;
+}
+
+.card {
+    min-width: 180px;
+    height: 270px;
+    border-radius: 10px;
+    overflow: hidden;
+    cursor: pointer;
+    transition: 0.4s;
+    position: relative;
+    border: 1px solid var(--gray);
+}
+
+.card:hover {
+    transform: scale(1.1);
+    z-index: 100;
+    border-color: var(--primary);
+    box-shadow: 0 10px 30px rgba(229, 9, 20, 0.3);
+}
+
+.card img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+/* --- Viewing Page (独立页面) --- */
+.viewing-page {
+    position: fixed;
+    inset: 0;
+    background: var(--black);
+    z-index: 3000;
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+    animation: slideUp 0.4s ease;
+}
+
+@keyframes slideUp {
+    from {
+        transform: translateY(100%);
+    }
+
+    to {
+        transform: translateY(0);
+    }
+}
+
+.view-header {
+    padding: 20px 5%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.back-btn {
+    background: var(--primary);
+    border: none;
+    color: white;
+    padding: 10px 25px;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+.video-section {
+    width: 90%;
+    max-width: 1200px;
+    aspect-ratio: 16/9;
+    margin: 0 auto;
+    background: #000;
+    border-radius: 15px;
+    overflow: hidden;
+}
+
+#main-player {
+    width: 100%;
+    height: 100%;
+}
+
+/* --- Seasons & Episodes --- */
+.series-ui {
+    padding: 40px 5%;
+}
+
+.seasons-bar {
+    display: flex;
+    gap: 10px;
+    overflow-x: auto;
+    margin-bottom: 25px;
+}
+
+.season-btn {
+    padding: 10px 30px;
+    background: var(--gray);
+    border: none;
+    color: white;
+    border-radius: 4px;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.season-btn.active {
+    background: var(--primary);
+    font-weight: 900;
+}
+
+.episodes-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
+    gap: 12px;
+}
+
+.ep-btn {
+    background: #111;
+    padding: 15px;
+    text-align: center;
+    border-radius: 5px;
+    cursor: pointer;
+    border: 1px solid #222;
+    transition: 0.3s;
+}
+
+.ep-btn:hover {
+    background: var(--primary);
+    transform: scale(1.05);
+}
+
+.hidden {
+    display: none !important;
+}
