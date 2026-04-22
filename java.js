@@ -5,62 +5,96 @@ function toggleSidebar() {
     document.getElementById('sidebar').classList.toggle('active');
 }
 
-// جلب الأفلام للرئيسية
-async function refreshHome() {
-    const rows = [
-        { label: "الأكثر شهرة", url: `${BASE}/trending/all/week?api_key=${KEY}&language=ar` },
-        { label: "أفلام خيال علمي", url: `${BASE}/discover/movie?api_key=${KEY}&with_genres=878&language=ar` },
-        { label: "مسلسلات حصرية", url: `${BASE}/discover/tv?api_key=${KEY}&with_networks=213&language=ar` }
-    ];
-
-    const container = document.getElementById('content-rows');
-    container.innerHTML = '';
-
-    for (let row of rows) {
-        const res = await fetch(row.url);
-        const data = await res.json();
-        
-        const rowEl = document.createElement('div');
-        rowEl.innerHTML = `<h2 class="row-title">${row.label}</h2>`;
-        const scroll = document.createElement('div');
-        scroll.classList.add('posters-container');
-
-        data.results.forEach(item => {
-            if (!item.poster_path) return;
-            const card = document.createElement('div');
-            card.className = 'card';
-            card.innerHTML = `<img src="https://image.tmdb.org/t/p/w500${item.poster_path}">`;
-            card.onclick = () => openViewer(item.id, item.title ? 'movie' : 'tv', item.title || item.name);
-            scroll.appendChild(card);
-        });
-        rowEl.appendChild(scroll);
-        container.appendChild(rowEl);
+// --- البحث الذكي المتقدم (باللغة الأصلية) ---
+async function advancedSearch(query) {
+    const resBox = document.getElementById('search-results');
+    if (query.trim().length < 2) { 
+        resBox.classList.add('hidden'); 
+        return; 
     }
-    setupHero();
-}
 
-async function setupHero() {
-    const res = await fetch(`${BASE}/trending/all/day?api_key=${KEY}`);
+    // لغة البحث en-US
+    const res = await fetch(`${BASE}/search/multi?api_key=${KEY}&query=${query}&language=en-US`);
     const data = await res.json();
-    const movie = data.results[0];
-    const hero = document.getElementById('hero');
-    hero.style.background = `url(https://image.tmdb.org/t/p/original${movie.backdrop_path})`;
+    
+    resBox.innerHTML = '';
+    resBox.classList.remove('hidden');
+
+    data.results.slice(0, 7).forEach(item => {
+        if (!item.poster_path) return;
+        const title = item.title || item.name;
+        const date = item.release_date || item.first_air_date || 'N/A';
+        
+        const div = document.createElement('div');
+        div.className = 'search-item';
+        div.innerHTML = `
+            <img src="https://image.tmdb.org/t/p/w92${item.poster_path}" alt="poster">
+            <div class="search-item-info">
+                <h4>${title}</h4>
+                <span>${date.split('-')[0]}</span>
+            </div>
+        `;
+        div.onclick = () => {
+            openViewer(item.id, item.title ? 'movie' : 'tv', title);
+            resBox.classList.add('hidden');
+            document.getElementById('search-in').value = '';
+        };
+        resBox.appendChild(div);
+    });
 }
 
-// --- نظام المشاهدة الاحترافي ---
+// --- تحميل الأقسام وتصفيتها ---
+async function loadSection(type) {
+    const grid = document.getElementById('content-grid');
+    const title = document.getElementById('section-title');
+    grid.innerHTML = '<h3 style="text-align:center; width:100%;">Loading...</h3>';
+    
+    let url = `${BASE}/trending/all/week?api_key=${KEY}&language=en-US`;
+
+    // تصفير الأزرار
+    document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
+
+    if(type === 'movie') {
+        url = `${BASE}/movie/popular?api_key=${KEY}&language=en-US`;
+        title.innerText = "Popular Movies";
+        document.getElementById('btn-movie').classList.add('active');
+    } else if(type === 'tv') {
+        url = `${BASE}/tv/popular?api_key=${KEY}&language=en-US`;
+        title.innerText = "Popular TV Shows";
+        document.getElementById('btn-tv').classList.add('active');
+    } else {
+        title.innerText = "Trending Now";
+        document.getElementById('btn-home').classList.add('active');
+    }
+
+    const res = await fetch(url);
+    const data = await res.json();
+    
+    grid.innerHTML = data.results.map(item => `
+        <div class="card" onclick="openViewer(${item.id}, '${item.title ? 'movie' : 'tv'}', '${(item.title || item.name).replace(/'/g, "\\'")}')">
+            <img src="https://image.tmdb.org/t/p/w500${item.poster_path}" loading="lazy">
+        </div>
+    `).join('');
+    
+    // إغلاق القائمة الجانبية بعد اختيار القسم (إذا كانت مفتوحة)
+    if(document.getElementById('sidebar').classList.contains('active')) {
+        toggleSidebar();
+    }
+}
+
+// --- نظام المشاهدة المنفصل ---
 function openViewer(id, type, name) {
     const page = document.getElementById('viewing-page');
     page.classList.remove('hidden');
     document.getElementById('viewing-title').innerText = name;
     
-    // سيرفر vidsrc.to يدعم الترجمة العربية CC
-    const server = type === 'movie' 
+    const src = type === 'movie' 
         ? `https://vidsrc.to/embed/movie/${id}` 
         : `https://vidsrc.to/embed/tv/${id}/1/1`;
     
-    document.getElementById('main-player').src = server;
+    document.getElementById('main-player').src = src;
 
-    if (type === 'tv') {
+    if(type === 'tv') {
         document.getElementById('series-ui').classList.remove('hidden');
         loadSeasons(id);
     } else {
@@ -68,22 +102,30 @@ function openViewer(id, type, name) {
     }
 }
 
+// --- جلب وتنسيق المواسم والحلقات باللغة الأصلية ---
 async function loadSeasons(id) {
-    const res = await fetch(`${BASE}/tv/${id}?api_key=${KEY}&language=ar`);
+    const res = await fetch(`${BASE}/tv/${id}?api_key=${KEY}&language=en-US`);
     const data = await res.json();
     const bar = document.getElementById('seasons-bar');
     bar.innerHTML = data.seasons.filter(s => s.season_number > 0).map(s => 
-        `<button class="season-btn" onclick="loadEpisodes(${id}, ${s.season_number})">الموسم ${s.season_number}</button>`
+        `<button class="season-btn" onclick="loadEpisodes(${id}, ${s.season_number}, this)">Season ${s.season_number}</button>`
     ).join('');
-    bar.firstChild?.click();
+    
+    if(bar.firstChild) bar.firstChild.click();
 }
 
-async function loadEpisodes(tvId, sNum) {
-    const res = await fetch(`${BASE}/tv/${tvId}/season/${sNum}?api_key=${KEY}&language=ar`);
+async function loadEpisodes(tvId, sNum, btnElement) {
+    // تمييز الموسم المختار
+    if(btnElement) {
+        document.querySelectorAll('.season-btn').forEach(btn => btn.classList.remove('active'));
+        btnElement.classList.add('active');
+    }
+
+    const res = await fetch(`${BASE}/tv/${tvId}/season/${sNum}?api_key=${KEY}&language=en-US`);
     const data = await res.json();
     const grid = document.getElementById('episodes-grid');
     grid.innerHTML = data.episodes.map(ep => 
-        `<div class="ep-btn" onclick="playEp(${tvId}, ${sNum}, ${ep.episode_number})">${ep.episode_number}</div>`
+        `<div class="ep-btn" onclick="playEp(${tvId}, ${sNum}, ${ep.episode_number})">Episode ${ep.episode_number}</div>`
     ).join('');
 }
 
@@ -94,6 +136,8 @@ function playEp(id, s, e) {
 function closeViewer() {
     document.getElementById('viewing-page').classList.add('hidden');
     document.getElementById('main-player').src = '';
+    document.getElementById('search-results').classList.add('hidden');
 }
 
-refreshHome();
+// تشغيل الواجهة عند فتح الموقع
+loadSection('all');

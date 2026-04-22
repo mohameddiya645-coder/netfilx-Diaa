@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>MOHAMED DIAA | Cinema i</title>
+    <title>MOHAMED DIAA | Cinema</title>
     <link rel="icon" href="https://img.icons8.com/fluency/48/netflix.png">
     <link rel="stylesheet" href="master.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -13,38 +13,56 @@
 
 <body>
 
+    <div class="center-brand">
+        <h1>MOHAMED DIAA</h1>
+    </div>
+
     <button class="menu-toggle" onclick="toggleSidebar()"><i class="fas fa-bars"></i></button>
 
     <aside class="sidebar" id="sidebar">
-        <div class="brand">
-            <h1 class="logo">M.DIAA <span>i</span></h1>
+        <div class="brand-side">
+            <h2 class="logo-side">M.DIAA</h2>
         </div>
 
         <nav class="nav-menu">
             <div class="search-container">
-                <input type="text" id="search-in" placeholder="بحث..." oninput="searchMedia(this.value)">
+                <div class="search-box">
+                    <i class="fas fa-search"></i>
+                    <input type="text" id="search-in" placeholder="Search movies..."
+                        oninput="advancedSearch(this.value)" dir="ltr">
+                </div>
                 <div id="search-results" class="search-results hidden"></div>
             </div>
 
             <div class="nav-links">
-                <p>اكتشف</p>
-                <button onclick="refreshHome()" class="active"><i class="fas fa-home"></i> الرئيسية</button>
-                <button onclick="loadSection('movie')"><i class="fas fa-film"></i> الأفلام</button>
-                <button onclick="loadSection('tv')"><i class="fas fa-tv"></i> المسلسلات</button>
+                <p>تصفح المحتوى</p>
+                <button onclick="loadSection('all')" id="btn-home" class="nav-item active"><i class="fas fa-home"></i>
+                    الرئيسية</button>
+                <button onclick="loadSection('movie')" id="btn-movie" class="nav-item"><i class="fas fa-film"></i>
+                    الأفلام</button>
+                <button onclick="loadSection('tv')" id="btn-tv" class="nav-item"><i class="fas fa-tv"></i>
+                    المسلسلات</button>
             </div>
         </nav>
     </aside>
 
     <main class="main-content">
         <header id="hero" class="hero"></header>
-
-        <div id="content-rows" class="rows"></div>
+        <h2 id="section-title" class="section-main-title">Trending Now</h2>
+        <div id="content-grid" class="content-grid"></div>
     </main>
 
     <section id="viewing-page" class="viewing-page hidden">
         <div class="view-header">
-            <button onclick="closeViewer()" class="back-btn"><i class="fas fa-times"></i> إغلاق</button>
-            <h2 id="viewing-title">اسم الفيلم</h2>
+            <button onclick="closeViewer()" class="back-btn"><i class="fas fa-arrow-right"></i> العودة للرئيسية</button>
+            <h2 id="viewing-title" dir="ltr"></h2>
+        </div>
+
+        <div class="servers-container">
+            <span>اختر سيرفر المشاهدة (للترجمة): </span>
+            <button class="server-btn active" onclick="changeServer('vidlink')">سيرفر 1 (أساسي)</button>
+            <button class="server-btn" onclick="changeServer('embedsu')">سيرفر 2 (بديل)</button>
+            <button class="server-btn" onclick="changeServer('vidsrc')">سيرفر 3 (Vidsrc)</button>
         </div>
 
         <div class="video-section">
@@ -54,7 +72,7 @@
         <div id="series-ui" class="series-ui hidden">
             <div class="seasons-bar" id="seasons-bar"></div>
             <div class="episodes-container">
-                <h3>قائمة الحلقات</h3>
+                <h3>Episodes</h3>
                 <div class="episodes-grid" id="episodes-grid"></div>
             </div>
         </div>
